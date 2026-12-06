@@ -72,10 +72,10 @@ val CardShape = RoundedCornerShape(22.dp)
     }
 }
 
-@Composable fun Seg(options: List<Pair<String, String>>, selected: String, modifier: Modifier = Modifier, tint: (String) -> Color = { P.acc }, onSelect: (String) -> Unit) {
+@Composable fun Seg(options: List<Pair<String, String>>, selected: String, modifier: Modifier = Modifier, tint: ((String) -> Color)? = null, onSelect: (String) -> Unit) {
     val p = P
     Row(modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(p.fg.copy(.05f)).padding(4.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-        options.forEach { (k, label) -> val on = k == selected; val c = tint(k)
+        options.forEach { (k, label) -> val on = k == selected; val c = tint?.invoke(k) ?: p.acc
             Box(Modifier.weight(1f).height(42.dp).clip(RoundedCornerShape(12.dp)).background(if (on) c.copy(.2f) else Color.Transparent).clickable { onSelect(k) }, contentAlignment = Alignment.Center) {
                 Text(label, style = MaterialTheme.typography.labelLarge, color = if (on) c else p.mut)
             }
