@@ -22,3 +22,16 @@ for s in add lib ach buy; do
   adb shell input keyevent BACK; sleep 2
 done
 adb logcat -d -s AndroidRuntime:E > shots/crash.txt || true
+# --- interaction test: add an expense with the keypad ---
+adb shell am start -n com.ihab.money/.MainActivity --es screen home; sleep 2
+adb shell am start -n com.ihab.money/.MainActivity --es screen add; sleep 3
+python3 native/tap.py 4 2 "~أكل وشرب"
+adb exec-out screencap -p > shots/20-add-filled.png
+python3 native/tap.py "~سجّل" sleep:2
+adb exec-out screencap -p > shots/21-after-save.png
+# --- share a bank SMS into the app ---
+adb shell am start -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT "'شراء عبر نقاط البيع مبلغ: SAR 33.50 لدى: KUDU TABUK'" -n com.ihab.money/.MainActivity; sleep 4
+adb exec-out screencap -p > shots/22-shared-sms.png
+adb shell input keyevent BACK; sleep 1
+for t in lime light navy; do :; done
+adb logcat -d -s AndroidRuntime:E > shots/crash.txt || true
