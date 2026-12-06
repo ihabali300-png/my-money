@@ -6,7 +6,6 @@ import android.content.*
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
-import android.provider.Telephony
 import com.ihab.money.MainActivity
 import com.ihab.money.R
 import com.ihab.money.data.Repo
@@ -53,16 +52,6 @@ object Notifier {
 class DailyReceiver : BroadcastReceiver() {
     override fun onReceive(c: Context, i: Intent) {
         when (i.action) { Intent.ACTION_BOOT_COMPLETED, "android.intent.action.MY_PACKAGE_REPLACED" -> Notifier.schedule(c); else -> Notifier.fireDaily(c) }
-    }
-}
-
-/** 📩 bank SMS arrived → small notification. The app itself reads the inbox when opened. */
-class SmsReceiver : BroadcastReceiver() {
-    override fun onReceive(c: Context, i: Intent) {
-        if (i.action != Telephony.Sms.Intents.SMS_RECEIVED_ACTION) return
-        val body = Telephony.Sms.Intents.getMessagesFromIntent(i).joinToString("") { it.messageBody ?: "" }
-        val p = Parsers.bankSms(body) ?: return
-        Notifier.show(c, 2000 + (System.currentTimeMillis() % 1000).toInt(), "📩 ${if (p.type == "in") "دخل" else "مصروف"} ${com.ihab.money.domain.Calc.fmt(p.amount ?: 0.0)} ${if (p.cur == "EGP") "جنيه" else "ريال"}${if (p.place.isNotBlank()) " — " + p.place else ""}", "دوس عشان تسجّله في فلوسي بدوسة")
     }
 }
 

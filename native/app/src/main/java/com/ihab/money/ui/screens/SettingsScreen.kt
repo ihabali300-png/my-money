@@ -35,9 +35,6 @@ fun SettingsScreen(c: Calc) {
     val ui = LocalUi.current; val p = P; val s = c.s; val ctx = LocalContext.current
     var open by remember { mutableStateOf("theme") }
     val notifPerm = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
-    val smsPerm = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { r ->
-        if (r[Manifest.permission.READ_SMS] == true) { Repo.update { it.copy(smsLast = 0) }; ui.scope.launch { val n = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { SmsReader.scan(ctx) }; ui.toast("✅ اتفعّلت — لقيت $n رسالة بنك في آخر 10 أيام") } }
-        else ui.toast("✋ محتاج إذن الرسايل عشان أقدر أقرا رسايل البنك") }
 
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 110.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         item { Text("⚙️ الإعدادات", style = MaterialTheme.typography.titleMedium, color = p.txt) }
@@ -84,15 +81,10 @@ fun SettingsScreen(c: Calc) {
             GhostButton("🧪 جرّب تنبيه دلوقتي") { if (Build.VERSION.SDK_INT >= 33) notifPerm.launch(Manifest.permission.POST_NOTIFICATIONS); Notifier.show(ctx, 9, "فلوسي 💰 — تجربة", "التنبيهات شغالة ✅") }
         } }
         item { Fold("📩 رسايل البنك", open == "sms", { open = if (it) "sms" else "" }) {
-            val has = SmsReader.has(ctx)
-            Text(if (has) "✅ شغالة: أول ما توصل رسالة خصم هيجيلك تنبيه، ولما تفتح التطبيق تلاقيها جاهزة تسجّلها بدوسة." else "التطبيق بيقرا رسايل البنك (الراجحي، الرياض…) ويطلعلك المصروف جاهز تسجّله بدوسة. الرسايل بتتقرا على موبايلك بس، ومش بتتبعت لأي حد.", style = MaterialTheme.typography.bodySmall, color = p.mut)
+            Text("سجّل أي رسالة بنك بدوسة: في تطبيق الرسايل اضغط على رسالة الخصم ← مشاركة ← فلوسي، وهتلاقي المبلغ والمحل والقسم جاهزين.", style = MaterialTheme.typography.bodySmall, color = p.mut)
+            Text("🔒 التطبيق مش بيطلب إذن قراءة الرسايل خالص — انت اللي بتختار الرسالة.", style = MaterialTheme.typography.labelSmall, color = p.inC, modifier = Modifier.padding(top = 6.dp))
             Spacer(Modifier.height(8.dp))
-            GradButton(if (has) "🔄 دوّر في الرسايل دلوقتي" else "📩 فعّل قراءة رسايل البنك") {
-                if (has) ui.scope.launch { val n = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { SmsReader.scan(ctx) }; ui.toast(if (n > 0) "📩 لقيت $n جديد" else "مفيش رسايل بنك جديدة") }
-                else smsPerm.launch(arrayOf(Manifest.permission.READ_SMS, Manifest.permission.RECEIVE_SMS)) }
-            Spacer(Modifier.height(6.dp))
-            GhostButton("📋 الصق رسالة بنك بإيدك") { ui.pasteSheet = true }
-            Text("💡 أو من تطبيق الرسايل: اضغط على رسالة البنك ← مشاركة ← فلوسي", style = MaterialTheme.typography.labelSmall, color = p.mut, modifier = Modifier.padding(top = 6.dp))
+            GradButton("📋 الصق رسالة بنك بإيدك") { ui.pasteSheet = true }
         } }
         item { Fold("🔗 الربط بشيت جوجل", open == "sheet", { open = if (it) "sheet" else "" }) {
             var api by remember { mutableStateOf(s.api) }; var token by remember { mutableStateOf(s.token) }
