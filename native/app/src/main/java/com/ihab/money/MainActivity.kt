@@ -89,8 +89,9 @@ fun AppRoot(shared: MutableState<String?>, debugScreen: MutableState<String?>) {
         val body = wk + (al?.let { "🛡️ حدك اليومي حوالي ${Calc.fmt(it.per)} ر.س — " } ?: "") + "سجّلت مصاريف النهارده؟" + (tips.firstOrNull()?.let { "\n" + it.text } ?: "")
         Notifier.setDaily(ctx, s.notifOn, s.notifHour, "فلوسي 💰 — تقفيلة اليوم", body)
     }
-    LaunchedEffect(shared.value) { shared.value?.let { txt -> shared.value = null
-        if (SmsReader.addManual(txt)) { ui.tab = "home"; delay(300); Repo.settings.value.smsPending.firstOrNull()?.let { ui.add = smsReq(it, s) } } else ui.toast("🤔 مش لاقي مبلغ في الرسالة دي") } }
+    LaunchedEffect(shared.value) { val txt = shared.value ?: return@LaunchedEffect
+        if (SmsReader.addManual(txt)) { ui.tab = "home"; delay(300); Repo.settings.value.smsPending.firstOrNull()?.let { ui.add = smsReq(it, Repo.settings.value) } } else ui.toast("🤔 مش لاقي مبلغ في الرسالة دي")
+        shared.value = null }
     LaunchedEffect(debugScreen.value) { debugScreen.value?.let { d -> delay(600); when (d) {
         "add" -> ui.add = AddReq(); "lib" -> ui.libSheet = true; "ach" -> ui.achSheet = true; "buy" -> ui.buySheet = true
         "items" -> ui.itemsSheet = true; "fund" -> { ui.fundNew = true }
