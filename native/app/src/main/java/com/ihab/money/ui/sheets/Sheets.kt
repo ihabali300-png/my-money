@@ -161,7 +161,7 @@ import kotlin.math.roundToInt
 @Composable fun AchSheet(c: Calc, onClose: () -> Unit) {
     val p = P; val g = c.grade(); val lv = c.level(); val b = c.badges()
     Sheet("🏆 إنجازاتي", onClose) {
-        Text(g.letter, style = MaterialTheme.typography.displaySmall.copy(brush = p.grad, fontSize = 64.sp, textAlign = TextAlign.Center), modifier = Modifier.fillMaxWidth())
+        Text(g.letter, style = MaterialTheme.typography.displaySmall.copy(fontSize = 64.sp, textAlign = TextAlign.Center), color = p.acc, modifier = Modifier.fillMaxWidth())
         Text("تقييم ${c.monthLabel(c.currentYM())} · ${g.score}/100", style = MaterialTheme.typography.bodySmall, color = p.mut, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
         g.parts.forEach { (n, v, mx) -> Row(Modifier.padding(top = 10.dp)) { Text(n, style = MaterialTheme.typography.bodyMedium, color = p.txt, modifier = Modifier.weight(1f)); Num("${v.roundToInt()}/$mx", MaterialTheme.typography.labelLarge) }
             ProgressBar((v / mx).toFloat(), p.grad, Modifier.padding(top = 4.dp)) }

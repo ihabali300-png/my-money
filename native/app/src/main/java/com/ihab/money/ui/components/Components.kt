@@ -38,7 +38,7 @@ val CardShape = RoundedCornerShape(22.dp)
         .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier).padding(pad), content = content)
 }
 
-@Composable fun SectionHead(title: String, modifier: Modifier = Modifier, action: String? = null, onAction: (() -> Unit)? = null, extra: (@Composable RowScope.() -> Unit)? = null) {
+@Composable fun SectionHead(title: String, modifier: Modifier = Modifier, action: String? = null, extra: (@Composable RowScope.() -> Unit)? = null, onAction: (() -> Unit)? = null) {
     Row(modifier.fillMaxWidth().padding(top = Sp.xl, bottom = Sp.s), verticalAlignment = Alignment.CenterVertically) {
         Text(title, style = MaterialTheme.typography.titleMedium, color = P.txt, modifier = Modifier.weight(1f))
         extra?.invoke(this)

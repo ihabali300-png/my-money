@@ -135,7 +135,7 @@ private fun TopBar(c: Calc) {
     Row(Modifier.fillMaxWidth().background(p.bg).statusBarsPadding().padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         val inf = rememberInfiniteTransition(label = "logo"); val rot by inf.animateFloat(-8f, 8f, infiniteRepeatable(tween(1800), RepeatMode.Reverse), label = "r")
         Text("💰", fontSize = 26.sp, modifier = Modifier.graphicsLayerRotate(rot)); Spacer(Modifier.width(6.dp))
-        Text("فلوسي", style = MaterialTheme.typography.headlineSmall.copy(brush = p.grad))
+        Text("فلوسي", style = MaterialTheme.typography.headlineSmall, color = p.acc)
         Spacer(Modifier.weight(1f))
         Row(Modifier.clip(CircleShape).clickable { ui.scope.launch { if (!Repo.pull()) Repo.syncMsg.value?.let { ui.toast(it) } else ui.toast("🔄 اتزامن مع الشيت ✅") } }.padding(horizontal = 6.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             Dot(dot, st == "ok"); Text(label, style = MaterialTheme.typography.labelSmall, color = p.mut) }
