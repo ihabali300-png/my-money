@@ -34,7 +34,7 @@ fun BudgetScreen(c: Calc) {
                 if (rows.isEmpty()) Empty("🎯", "لسه مفيش ميزانية — افتح «ميزانيات جاهزة» واختار واحدة")
                 rows.forEach { ct -> val lim = s.budget[ct.id] ?: 0.0; val sp = sm.byCat[ct.id] ?: 0.0; val f = if (lim > 0) sp / lim else 1.0
                     Column(Modifier.padding(top = 12.dp)) {
-                        Row { Text("${ct.e} ${ct.n}", style = MaterialTheme.typography.bodyMedium, color = p.txt, modifier = Modifier.weight(1f)); Num("${c.money(sp)} / ${if (lim > 0) c.money(lim) else "—"}", MaterialTheme.typography.labelLarge) }
+                        Row { Text("${ct.e} ${ct.n}", style = MaterialTheme.typography.bodyMedium, color = p.txt, modifier = Modifier.weight(1f)); PairNum(Calc.fmt(c.toDisp(sp)), if (lim > 0) Calc.fmt(c.toDisp(lim)) else "—", c.curLbl()) }
                         Spacer(Modifier.height(5.dp)); ProgressBar(f.toFloat(), barBrush(f, lim > 0))
                         if (lim > 0 && f >= 1) Text("🚨 عدّيت الحد بـ ${c.money(sp - lim)}", style = MaterialTheme.typography.labelSmall, color = Color(0xFFFCA5A5))
                         else if (lim > 0 && f >= .8) Text("⚠️ قربت تخلص", style = MaterialTheme.typography.labelSmall, color = Color(0xFFFDE68A))
@@ -101,7 +101,7 @@ fun BudgetScreen(c: Calc) {
                 if (s.funds.isEmpty()) Text("مفيش صناديق لسه — دوس «＋ صندوق» واختار من الجاهز.", style = MaterialTheme.typography.bodySmall, color = p.mut, modifier = Modifier.padding(top = 8.dp))
                 s.funds.forEach { f -> val st = c.fundStats(f); val fr = if (f.am > 0) st.saved / f.am else 0.0
                     Column(Modifier.padding(top = 12.dp)) {
-                        Row(verticalAlignment = Alignment.CenterVertically) { Text("${f.em} ${f.nm}", style = MaterialTheme.typography.titleSmall, color = p.txt, modifier = Modifier.weight(1f)); Num("${Calc.fmt(st.saved)} / ${Calc.fmt(f.am)} ر.س", MaterialTheme.typography.labelMedium, p.mut); Spacer(Modifier.width(6.dp)); SmallAction("✏️") { ui.fundSheet = f } }
+                        Row(verticalAlignment = Alignment.CenterVertically) { Text("${f.em} ${f.nm}", style = MaterialTheme.typography.titleSmall, color = p.txt, modifier = Modifier.weight(1f)); PairNum(Calc.fmt(st.saved), Calc.fmt(f.am), "ر.س", MaterialTheme.typography.labelMedium, p.mut); Spacer(Modifier.width(6.dp)); SmallAction("✏️") { ui.fundSheet = f } }
                         Spacer(Modifier.height(5.dp)); ProgressBar(fr.toFloat(), p.grad)
                         Text(if (st.left <= 0) "🎉 الصندوق اكتمل!" else "📅 ${if (f.du.isNotBlank()) f.du else "من غير ميعاد"} · محتاج ${c.money(st.monthly)} في الشهر (${st.months} شهر)", style = MaterialTheme.typography.labelSmall, color = p.mut, modifier = Modifier.padding(top = 4.dp))
                         if (st.left > 0) { if (st.thisM >= st.monthly) Text("✅ قسط الشهر اتحط", style = MaterialTheme.typography.labelSmall, color = p.inC)
@@ -117,7 +117,7 @@ fun BudgetScreen(c: Calc) {
                 Text("الهدف بيتملي من المبالغ اللي بتسجلها في قسمه (ادخار، العمارة، الخطوبة).", style = MaterialTheme.typography.labelSmall, color = p.mut)
                 s.goals.forEach { g -> val st = c.goalStats(g); val fr = if (g.tg > 0) st.saved / g.tg else 0.0
                     Column(Modifier.padding(top = 12.dp)) {
-                        Row(verticalAlignment = Alignment.CenterVertically) { Text("${g.em} ${g.nm}", style = MaterialTheme.typography.titleSmall, color = p.txt, modifier = Modifier.weight(1f)); Num("${Calc.fmt(st.saved)} / ${if (g.tg > 0) Calc.fmt(g.tg) else "؟"}", MaterialTheme.typography.labelMedium, p.mut); Spacer(Modifier.width(6.dp))
+                        Row(verticalAlignment = Alignment.CenterVertically) { Text("${g.em} ${g.nm}", style = MaterialTheme.typography.titleSmall, color = p.txt, modifier = Modifier.weight(1f)); PairNum(Calc.fmt(st.saved), if (g.tg > 0) Calc.fmt(g.tg) else "؟", "ر.س", MaterialTheme.typography.labelMedium, p.mut); Spacer(Modifier.width(6.dp))
                             SmallAction("🎯 الهدف") { ui.pick = PickReq("${g.em} ${g.nm} (ريال)", g.tg) { v -> Repo.setGoals(s.goals.map { if (it.id == g.id) it.copy(target = v) else it }) } } }
                         Spacer(Modifier.height(5.dp)); ProgressBar(fr.toFloat(), p.grad)
                         Text(when { g.tg <= 0 -> "حط رقم الهدف وأنا أحسبلك هتوصل إمتى"; st.left <= 0 -> "🎉 وصلت للهدف!"; st.eta != null -> "⏳ على معدلك (${c.money(st.rate)} في الشهر) هتوصل بعد ${st.eta} شهر"; else -> "سجّل مبالغ في قسم ${Catalog.cat(g.ct).let { it.e + " " + it.n }} عشان الهدف يتملي" },

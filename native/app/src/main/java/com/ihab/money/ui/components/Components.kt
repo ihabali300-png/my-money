@@ -201,3 +201,11 @@ fun applyKey(cur: String, k: String): String {
         Box(Modifier.size(9.dp).clip(CircleShape).background(color))
     }
 }
+
+/** "a / b cur" that reads right in Arabic: numbers stay LTR, currency on the left. */
+@Composable fun PairNum(a: String, b: String, cur: String, style: androidx.compose.ui.text.TextStyle = MaterialTheme.typography.labelLarge, color: Color = P.txt) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Num(a, style, color); Text(" / ", style = style, color = P.mut); Num(b, style, color)
+        if (cur.isNotBlank()) Text(" $cur", style = MaterialTheme.typography.labelSmall, color = P.mut)
+    }
+}

@@ -63,7 +63,7 @@ fun EgyptScreen(c: Calc) {
             AppCard {
                 s.egypt.list.forEach { x -> val sp = bySub[x.id] ?: 0.0; val b = x.bd; val f = if (b > 0) sp / b else 0.0
                     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable { sel = x.id ?: "all" }.padding(vertical = 8.dp)) {
-                        Row { Text("${x.em} ${x.nm}", style = MaterialTheme.typography.bodyMedium, color = p.txt, modifier = Modifier.weight(1f)); Num("${Calc.fmt(sp)} / ${if (b > 0) Calc.fmt(b) else "—"} ج.م", MaterialTheme.typography.labelLarge) }
+                        Row { Text("${x.em} ${x.nm}", style = MaterialTheme.typography.bodyMedium, color = p.txt, modifier = Modifier.weight(1f)); PairNum(Calc.fmt(sp), if (b > 0) Calc.fmt(b) else "—", "ج.م") }
                         Spacer(Modifier.height(5.dp)); ProgressBar(f.toFloat(), barBrush(f, b > 0))
                     }
                 }

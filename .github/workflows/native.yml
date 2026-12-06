@@ -29,6 +29,13 @@ jobs:
         run: cp native/app/build/outputs/apk/release/app-release.apk Felousy.apk
       - uses: actions/upload-artifact@v4
         with: { name: apk, path: Felousy.apk }
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: native-v2.0.${{ github.run_number }}
+          name: فلوسي 2.0.${{ github.run_number }} (تطبيق أصلي)
+          body: "فلوسي 💰 — تطبيق أندرويد أصلي، كل البيانات على الموبايل ومربوط بشيت جوجل"
+          files: Felousy.apk
+          make_latest: true
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
