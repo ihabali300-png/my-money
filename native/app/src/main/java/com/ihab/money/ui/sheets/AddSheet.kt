@@ -209,7 +209,7 @@ fun AddSheet(r: AddReq, c: Calc, onClose: () -> Unit) {
             Column(Modifier.padding(top = 10.dp).fillMaxWidth().clip(RoundedCornerShape(16.dp)).border(1.dp, if (more) p.acc.copy(.5f) else p.line, RoundedCornerShape(16.dp)).animateContentSize()) {
                 Row(Modifier.fillMaxWidth().heightIn(min = 50.dp).clickable { more = !more }.padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text("➕ تفاصيل", style = MaterialTheme.typography.titleSmall, color = p.txt)
-                    Text(listOf(if (place.isNotBlank()) "🏪 $place" else "", if (!isItem) c.dayName(date) else "", if (note.isNotBlank()) "📝" else "", if (star) "⭐" else "").filter { it.isNotBlank() }.joinToString(" · "),
+                    Text(listOf(if (place.isNotBlank()) "🏪 $place" else "", if (note.isNotBlank()) "📝" else "", if (star) "⭐" else "").filter { it.isNotBlank() }.joinToString(" · "),
                         style = MaterialTheme.typography.labelMedium, color = p.acc, modifier = Modifier.weight(1f).padding(horizontal = 8.dp), textAlign = TextAlign.End, maxLines = 1)
                     Text(if (more) "▴" else "▾", color = p.mut)
                 }
@@ -224,10 +224,6 @@ fun AddSheet(r: AddReq, c: Calc, onClose: () -> Unit) {
                             s.items.firstOrNull { it.nm == item && it.pl == x }?.let { amt = Calc.fmt(it.pr).replace(",", ""); cur = it.cu; cat = it.ct } } } }
                     }
                     if (!isItem) {
-                        Row(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Pill("النهارده", date == c.today) { date = c.today }; Pill("امبارح", date == c.now.minusDays(1).toString()) { date = c.now.minusDays(1).toString() }
-                            Pill("📅 ${if (date != c.today && date != c.now.minusDays(1).toString()) date else "تاريخ تاني"}", false) { datePick = true }
-                        }
                         OutlinedTextField(note, { note = it }, label = { Text("📝 ملاحظة (اختياري)") }, singleLine = true, modifier = Modifier.fillMaxWidth().padding(top = 8.dp), shape = RoundedCornerShape(14.dp))
                         Spacer(Modifier.height(8.dp)); SwitchRow("⭐ احفظه في أصنافي السريعة", star) { star = it }
                     } else {
@@ -243,6 +239,10 @@ fun AddSheet(r: AddReq, c: Calc, onClose: () -> Unit) {
         // thumb zone: first item in the row is the rightmost one
         AnimatedVisibility(showCam) { Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Pill("📷 صوّر الإيصال", false) { showCam = false; openCamera() }; Pill("🖼️ من الصور", false) { showCam = false; gallery.launch("image/*") } } }
+        if (!isItem) Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Pill("النهارده", date == c.today) { date = c.today }; Pill("امبارح", date == c.now.minusDays(1).toString()) { date = c.now.minusDays(1).toString() }
+                            Pill("📅 ${if (date != c.today && date != c.now.minusDays(1).toString()) date else "تاريخ تاني"}", false) { datePick = true }
+                        }
         Row(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             if (!isItem) { SqBtn("📷", "صوّر الإيصال") { showCam = !showCam }; SqBtn("🎙️", "سجّل بالصوت") { startVoice() } }
             GradButton(when { isItem -> "💾 احفظ الصنف"; r.editId != null -> "💾 احفظ التعديل"; else -> "✅ سجّل" }, Modifier.weight(1f)) { save() }
