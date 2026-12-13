@@ -110,7 +110,8 @@ fun AddSheet(r: AddReq, c: Calc, onClose: () -> Unit) {
 
     val sheet = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     ModalBottomSheet(onDismissRequest = onClose, sheetState = sheet, containerColor = p.card, contentColor = p.txt, dragHandle = { BottomSheetDefaults.DragHandle(color = p.line) }) {
-        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(bottom = 16.dp).navigationBarsPadding().imePadding()) {
+        Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(bottom = 16.dp).navigationBarsPadding().imePadding()) {
+        Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(when { isItem -> if (r.itemEditId != null) "✏️ تعديل الصنف" else "⭐ صنف جديد"; r.editId != null -> "✏️ تعديل"; type == "out" -> "➖ مصروف جديد"; else -> "➕ دخل جديد" }, style = MaterialTheme.typography.titleLarge, color = p.txt, modifier = Modifier.weight(1f))
             }
@@ -120,10 +121,7 @@ fun AddSheet(r: AddReq, c: Calc, onClose: () -> Unit) {
             // name + mic + camera
             Row(Modifier.padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                 OutlinedTextField(item, { item = it }, placeholder = { Text("🏷️ اسم الصنف… برجر، قهوة") }, singleLine = true, modifier = Modifier.weight(1f), shape = RoundedCornerShape(14.dp))
-                if (!isItem) { Spacer(Modifier.width(8.dp)); SqBtn("🎙️", "سجّل بالصوت") { startVoice() }; Spacer(Modifier.width(6.dp)); SqBtn("📷", "صوّر الإيصال") { showCam = !showCam } }
             }
-            AnimatedVisibility(showCam) { Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Pill("📷 صوّر الإيصال", false) { showCam = false; openCamera() }; Pill("🖼️ من الصور", false) { showCam = false; gallery.launch("image/*") } } }
 
             // suggestions (time-aware when empty)
             val sugg = remember(item, type, place) {
@@ -240,10 +238,16 @@ fun AddSheet(r: AddReq, c: Calc, onClose: () -> Unit) {
                 }
             }
 
-            Spacer(Modifier.height(14.dp))
-            GradButton(when { isItem -> "💾 احفظ الصنف"; r.editId != null -> "💾 احفظ التعديل"; else -> "✅ سجّل" }) { save() }
             if (r.editId != null) { Spacer(Modifier.height(8.dp)); GhostButton(if (sure) "⚠️ متأكد؟ دوس تاني" else "🗑️ امسح الحركة", color = Color(0xFFFCA5A5)) { if (!sure) sure = true else { Repo.deleteTx(r.editId); ui.toast("🗑️ اتمسح"); onClose() } } }
             if (isItem && r.itemEditId != null) { Spacer(Modifier.height(8.dp)); GhostButton(if (sure) "⚠️ متأكد؟ دوس تاني" else "🗑️ امسح الصنف", color = Color(0xFFFCA5A5)) { if (!sure) sure = true else { Repo.setItems(s.items.filter { it.id != r.itemEditId }); ui.toast("🗑️ اتمسح الصنف"); onClose() } } }
+        }
+        // thumb zone: first item in the row is the rightmost one
+        AnimatedVisibility(showCam) { Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Pill("📷 صوّر الإيصال", false) { showCam = false; openCamera() }; Pill("🖼️ من الصور", false) { showCam = false; gallery.launch("image/*") } } }
+        Row(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            if (!isItem) { SqBtn("📷", "صوّر الإيصال") { showCam = !showCam }; SqBtn("🎙️", "سجّل بالصوت") { startVoice() } }
+            GradButton(when { isItem -> "💾 احفظ الصنف"; r.editId != null -> "💾 احفظ التعديل"; else -> "✅ سجّل" }, Modifier.weight(1f)) { save() }
+        }
         }
     }
     if (datePick) {
