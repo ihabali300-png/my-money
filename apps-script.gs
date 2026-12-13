@@ -3,7 +3,8 @@
    Deploy → New deployment → Web app → Execute as: Me · Who has access: Anyone → Deploy
    انسخ الرابط اللي آخره /exec وحطه في الصفحة ← ⚙️ الإعدادات ← الربط بشيت جوجل */
 
-const TOKEN = 'ihab-money';   // لو غيّرتها هنا غيّرها في الصفحة كمان
+// كلمة السر مش مكتوبة هنا: Project Settings ← Script Properties ← TOKEN
+const TOKEN = PropertiesService.getScriptProperties().getProperty('TOKEN');
 
 const TX = 'المعاملات', BUD = 'الميزانية', SET = 'الإعدادات';
 const TX_HEAD = ['ID', 'التاريخ', 'النوع', 'القسم', 'المبلغ', 'العملة', 'ملاحظة', 'اتسجل في', 'cat'];
@@ -15,7 +16,7 @@ function doGet() { setup_(); return out_({ ok: true, msg: 'فلوسي شغال �
 
 function doPost(e) {
   let b; try { b = JSON.parse(e.postData.contents); } catch (x) { return out_({ ok: false, error: 'bad json' }); }
-  if (b.token !== TOKEN) return out_({ ok: false, error: 'wrong token' });
+  if (!TOKEN || b.token !== TOKEN) return out_({ ok: false, error: 'wrong token' });
   const lock = LockService.getScriptLock(); lock.waitLock(20000);
   try {
     setup_();
