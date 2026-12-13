@@ -77,7 +77,7 @@ object Repo {
         scope.launch { db.dao().delete(id); addOp(JsonObject().apply { addProperty("action", "delete"); addProperty("id", id) }) }
     }
     suspend fun resetLocal() { db.dao().clear(); db.dao().clearOps(); _tx.value = emptyList(); pending.value = 0
-        update { Settings(api = it.api, token = it.token, theme = it.theme) } }
+        update { Settings(api = it.api, token = it.token, theme = it.theme, aiKey = it.aiKey) } }
 
     /* ---------------- sync queue ---------------- */
     private val debounced = HashMap<String, Job>()

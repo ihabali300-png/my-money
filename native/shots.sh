@@ -21,6 +21,16 @@ for s in add lib ach buy; do
   adb exec-out screencap -p > shots/1$i-$s.png; i=$((i+1))
   adb shell input keyevent BACK; sleep 2
 done
+for s in addfood receipt; do
+  adb shell am force-stop com.ihab.money; adb shell am start -n com.ihab.money/.MainActivity --es screen $s; sleep 6
+  adb exec-out screencap -p > shots/30-$s.png
+  if [ $s = addfood ]; then
+    python3 native/tap.py "~القسم" "~أكل وشرب" sleep:2; adb exec-out screencap -p > shots/31-cat-items.png
+    python3 native/tap.py "برجر" sleep:2; adb exec-out screencap -p > shots/32-picked.png
+  fi
+  adb shell input keyevent BACK; sleep 2
+done
+adb shell am start -n com.ihab.money/.MainActivity --es screen home; sleep 2
 adb logcat -d -s AndroidRuntime:E > shots/crash.txt || true
 # --- interaction test: add an expense with the keypad ---
 adb shell am start -n com.ihab.money/.MainActivity --es screen home; sleep 2

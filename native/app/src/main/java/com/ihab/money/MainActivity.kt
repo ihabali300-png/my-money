@@ -95,7 +95,7 @@ fun AppRoot(shared: MutableState<String?>, debugScreen: MutableState<String?>) {
         if (SmsReader.addManual(txt)) { ui.tab = "home"; delay(300); Repo.settings.value.smsPending.firstOrNull()?.let { ui.add = smsReq(it, Repo.settings.value) } } else ui.toast("🤔 مش لاقي مبلغ في الرسالة دي")
         shared.value = null }
     LaunchedEffect(debugScreen.value) { debugScreen.value?.let { d -> delay(600); when (d) {
-        "add" -> ui.add = AddReq(); "lib" -> ui.libSheet = true; "ach" -> ui.achSheet = true; "buy" -> ui.buySheet = true
+        "add" -> ui.add = AddReq(); "addfood" -> ui.add = AddReq(cat = "food"); "receipt" -> ui.receipt = "demo"; "lib" -> ui.libSheet = true; "ach" -> ui.achSheet = true; "buy" -> ui.buySheet = true
         "items" -> ui.itemsSheet = true; "fund" -> { ui.fundNew = true }
         else -> ui.tab = d } } }
 
@@ -114,6 +114,7 @@ fun AppRoot(shared: MutableState<String?>, debugScreen: MutableState<String?>) {
             }
         }
         ui.add?.let { AddSheet(it, calc) { ui.add = null } }
+        ui.receipt?.let { ReceiptSheet(it, calc) { ui.receipt = null } }
         ui.pick?.let { AmountPicker(it) { ui.pick = null } }
         if (ui.itemsSheet) ItemsSheet(calc) { ui.itemsSheet = false }
         if (ui.libSheet) LibrarySheet(calc) { ui.libSheet = false }

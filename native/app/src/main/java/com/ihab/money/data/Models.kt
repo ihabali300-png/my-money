@@ -81,6 +81,7 @@ data class Settings(
     val hand: String = "right", val notifOn: Boolean = false, val notifHour: Int = 22,
     val api: String = "https://script.google.com/macros/s/AKfycbw0htDZJS30Rb8d9S16gOSS7CdlnKFldBwlfZbsfiwL-ADByppjFW1fJPT6YC3c34FUpg/exec",
     val token: String = "ihab-money",
+    val aiKey: String = "",
     val smsPending: List<SmsPending> = emptyList(), val smsSeen: List<String> = emptyList(), val smsLast: Long = 0,
     val placeMap: Map<String, PlaceHit> = emptyMap(), val alerts: Map<String, Int> = emptyMap(), val usedSms: Boolean = false,
     val lastSync: Long = 0,

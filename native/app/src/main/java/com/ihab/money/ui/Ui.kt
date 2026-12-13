@@ -27,6 +27,7 @@ class UiState(val snack: SnackbarHostState, val scope: CoroutineScope) {
     var tab by mutableStateOf("home")          // home | analysis | egypt | budget | log | settings
     var ym by mutableStateOf<YM?>(null)
     var add by mutableStateOf<AddReq?>(null)
+    var receipt by mutableStateOf<String?>(null)   // photo being read
     var pick by mutableStateOf<PickReq?>(null)
     var itemsSheet by mutableStateOf(false)
     var libSheet by mutableStateOf(false)
