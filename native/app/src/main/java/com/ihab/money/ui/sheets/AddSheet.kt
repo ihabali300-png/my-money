@@ -187,8 +187,7 @@ fun AddSheet(r: AddReq, c: Calc, onClose: () -> Unit) {
                     if (list.size > 6) { Spacer(Modifier.height(6.dp)); GhostButton(if (allItems) "▴ أقل" else "▾ كل الأصناف (${list.size})") { allItems = !allItems } }
                     picked?.takeIf { it.name == item }?.let { x ->
                         Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                            GradButton("✅ سجّل ${Calc.fmt(amt.toDoubleOrNull() ?: 0.0)}", Modifier.weight(1f)) { save() }
-                            Pill("✏️ عدّل السعر", false) { ui.pick = PickReq("✏️ سعر ${x.name}", amt.toDoubleOrNull() ?: x.price, true) { v ->
+                            Pill("✏️ عدّل السعر", false, Modifier.weight(1f)) { ui.pick = PickReq("✏️ سعر ${x.name}", amt.toDoubleOrNull() ?: x.price, true) { v ->
                                 if (v > 0) {
                                     amt = Calc.fmt(v).replace(",", "")
                                     // remember the new price for next time
