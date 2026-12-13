@@ -135,7 +135,7 @@ fun AddSheet(r: AddReq, c: Calc, onClose: () -> Unit) {
                 if (q.isEmpty()) l = l.sortedByDescending { x -> c.timeScore(Item(name = x.name, place = x.place)) }
                 l.take(14)
             }
-            if (!isItem && sugg.isNotEmpty() && (item.isNotBlank() || cat == null)) LazyRow(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            if (!isItem && sugg.isNotEmpty() && (item.isNotBlank() || cat == null) && picked?.name != item) LazyRow(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 items(sugg) { x -> Pill("${x.e ?: x.cat?.let { Catalog.cat(it).e } ?: "🏷️"} ${x.name}${if (x.place.isNotBlank()) " · " + x.place else ""} · ${Calc.fmt(x.price)}", false) {
                     item = x.name; place = x.place; amt = Calc.fmt(x.price).replace(",", ""); cur = x.cur; x.cat?.let { cat = it }; if (x.sub.isNotBlank()) sub = x.sub } }
             }
