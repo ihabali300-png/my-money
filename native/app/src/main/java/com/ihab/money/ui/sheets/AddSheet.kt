@@ -22,6 +22,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
@@ -106,7 +108,7 @@ fun AddSheet(r: AddReq, c: Calc, onClose: () -> Unit) {
             // name + mic + camera
             Row(Modifier.padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                 OutlinedTextField(item, { item = it }, placeholder = { Text("🏷️ اسم الصنف… برجر، قهوة") }, singleLine = true, modifier = Modifier.weight(1f), shape = RoundedCornerShape(14.dp))
-                if (!isItem) { Spacer(Modifier.width(8.dp)); SqBtn("🎙️") { startVoice() }; Spacer(Modifier.width(6.dp)); SqBtn("📷") { showCam = !showCam } }
+                if (!isItem) { Spacer(Modifier.width(8.dp)); SqBtn("🎙️", "سجّل بالصوت") { startVoice() }; Spacer(Modifier.width(6.dp)); SqBtn("📷", "صوّر الإيصال") { showCam = !showCam } }
             }
             AnimatedVisibility(showCam) { Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Pill("📷 صوّر الإيصال", false) { showCam = false; openCamera() }; Pill("🖼️ من الصور", false) { showCam = false; gallery.launch("image/*") } } }
@@ -214,6 +216,6 @@ fun AddSheet(r: AddReq, c: Calc, onClose: () -> Unit) {
     }
 }
 
-@Composable fun SqBtn(e: String, onClick: () -> Unit) {
-    Box(Modifier.size(52.dp).clip(RoundedCornerShape(14.dp)).background(P.fg.copy(.07f)).border(1.dp, P.line, RoundedCornerShape(14.dp)).clickable(onClick = onClick), contentAlignment = Alignment.Center) { Text(e, fontSize = 20.sp) }
+@Composable fun SqBtn(e: String, label: String, onClick: () -> Unit) {
+    Box(Modifier.size(52.dp).clip(RoundedCornerShape(14.dp)).background(P.fg.copy(.07f)).border(1.dp, P.line, RoundedCornerShape(14.dp)).clickable(onClick = onClick).semantics { contentDescription = label }, contentAlignment = Alignment.Center) { Text(e, fontSize = 20.sp) }
 }

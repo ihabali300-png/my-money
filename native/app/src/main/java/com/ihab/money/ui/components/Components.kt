@@ -15,6 +15,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -47,7 +48,7 @@ val CardShape = RoundedCornerShape(22.dp)
 }
 
 @Composable fun SmallAction(text: String, onClick: () -> Unit) {
-    Text(text, style = MaterialTheme.typography.labelMedium, color = P.acc, modifier = Modifier.clip(CircleShape).background(P.acc.copy(.12f)).clickable(onClick = onClick).padding(horizontal = 12.dp, vertical = 6.dp))
+    Text(text, style = MaterialTheme.typography.labelMedium, color = P.acc, modifier = Modifier.clip(CircleShape).background(P.acc.copy(.12f)).clickable(onClick = onClick).heightIn(min = 40.dp).wrapContentHeight().padding(horizontal = 12.dp, vertical = 6.dp))
 }
 
 @Composable fun Pill(text: String, selected: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
@@ -195,9 +196,9 @@ fun applyKey(cur: String, k: String): String {
 }
 
 @Composable fun Dot(color: Color, pulse: Boolean = false) {
-    val inf = rememberInfiniteTransition(label = "d"); val s by inf.animateFloat(1f, if (pulse) 1.6f else 1f, infiniteRepeatable(tween(1000), RepeatMode.Reverse), label = "s")
+    val inf = rememberInfiniteTransition(label = "d"); val s = inf.animateFloat(1f, if (pulse) 1.6f else 1f, infiniteRepeatable(tween(1000), RepeatMode.Reverse), label = "s")
     Box(Modifier.size(18.dp), contentAlignment = Alignment.Center) {
-        if (pulse) Box(Modifier.size((9 * s).dp).clip(CircleShape).background(color.copy(.3f)))
+        if (pulse) Box(Modifier.size(9.dp).graphicsLayer { scaleX = s.value; scaleY = s.value }.clip(CircleShape).background(color.copy(.3f)))
         Box(Modifier.size(9.dp).clip(CircleShape).background(color))
     }
 }

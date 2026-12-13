@@ -15,6 +15,10 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
@@ -60,12 +64,14 @@ fun Hero(c: Calc, ym: YM) {
     val sm = c.sums(c.monthTx(ym)); val bt = c.budgetTotal; val frac = if (bt > 0) sm.out / bt else 0.0
     val col = when { frac >= 1 -> Color(0xFFEF4444); frac >= .85 -> Color(0xFFFBBF24); else -> p.acc }
     val mood = when { bt <= 0 -> "🙂"; frac < .6 -> "😎"; frac < .85 -> "🙂"; frac < 1 -> "😬"; else -> "🔥" }
-    val inf = rememberInfiniteTransition(label = "hero"); val sweep by inf.animateFloat(-1f, 2f, infiniteRepeatable(tween(5200, easing = LinearEasing)), label = "sw")
-    val bob by inf.animateFloat(0f, -4f, infiniteRepeatable(tween(1500), RepeatMode.Reverse), label = "bob")
+    val inf = rememberInfiniteTransition(label = "hero"); val sweep = inf.animateFloat(-1f, 2f, infiniteRepeatable(tween(5200, easing = LinearEasing)), label = "sw")
+    val bob = inf.animateFloat(0f, -4f, infiniteRepeatable(tween(1500), RepeatMode.Reverse), label = "bob")
     Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(Brush.radialGradient(listOf(p.glow, p.card), radius = 900f, center = androidx.compose.ui.geometry.Offset(900f, 0f)))
         .border(1.dp, p.acc.copy(.35f), RoundedCornerShape(28.dp))) {
-        Box(Modifier.matchParentSize().background(Brush.linearGradient(listOf(Color.Transparent, p.fg.copy(.06f), Color.Transparent),
-            start = androidx.compose.ui.geometry.Offset(sweep * 1200f - 300f, 0f), end = androidx.compose.ui.geometry.Offset(sweep * 1200f + 300f, 600f))))
+        val shine = p.fg.copy(.06f)
+        Box(Modifier.matchParentSize().drawBehind { val x = sweep.value * 1200f
+            drawRect(Brush.linearGradient(listOf(Color.Transparent, shine, Color.Transparent),
+                start = androidx.compose.ui.geometry.Offset(x - 300f, 0f), end = androidx.compose.ui.geometry.Offset(x + 300f, 600f))) })
         Column(Modifier.padding(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 SmallIcon("›") { ui.ym = ym.prev() }
@@ -76,7 +82,7 @@ fun Hero(c: Calc, ym: YM) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Ring(frac.toFloat(), col) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(mood, fontSize = 30.sp, modifier = Modifier.offset(y = bob.dp))
+                        Text(mood, fontSize = 30.sp, modifier = Modifier.graphicsLayer { translationY = bob.value.dp.toPx() })
                         Num(if (bt > 0) "${(frac * 100).roundToInt()}%" else "—", MaterialTheme.typography.titleLarge)
                         Text(if (bt > 0) "من الميزانية" else "حط ميزانية 🎯", style = MaterialTheme.typography.labelSmall, color = p.mut)
                     }
@@ -92,9 +98,9 @@ fun Hero(c: Calc, ym: YM) {
             if (al != null) {
                 Spacer(Modifier.height(12.dp))
                 Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Brush.horizontalGradient(listOf(p.acc.copy(.2f), p.acc.copy(.05f)))).border(1.dp, p.acc.copy(.5f), RoundedCornerShape(16.dp)).padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) { Text("🛡️ تقدر تصرف النهارده", style = MaterialTheme.typography.labelLarge, color = p.txt)
+                    Column(Modifier.weight(1f)) { Text(if (al.rest < 0) "🚨 عدّيت حد النهارده بـ" else "🛡️ تقدر تصرف النهارده", style = MaterialTheme.typography.labelLarge, color = p.txt)
                         Text("مصروفك اليومي · فاضل ${al.left} يوم", style = MaterialTheme.typography.labelSmall, color = p.mut) }
-                    AnimNum(c.toDisp(maxOf(0.0, al.rest)), c.curLbl(), MaterialTheme.typography.titleLarge, if (al.rest < 0) p.outC else p.acc)
+                    AnimNum(c.toDisp(kotlin.math.abs(al.rest)), c.curLbl(), MaterialTheme.typography.titleLarge, if (al.rest < 0) p.outC else p.acc)
                 }
             } else if (ym == c.currentYM() && c.budgetTotal <= 0) {
                 Spacer(Modifier.height(12.dp)); Insight("🎯 حط ميزانية وأقولك تصرف كام في اليوم")
@@ -110,7 +116,7 @@ fun Hero(c: Calc, ym: YM) {
     }
 }
 @Composable fun SmallIcon(t: String, onClick: () -> Unit) {
-    Box(Modifier.size(40.dp).clip(RoundedCornerShape(12.dp)).background(P.fg.copy(.07f)).clickable(onClick = onClick), contentAlignment = Alignment.Center) { Text(t, fontSize = 20.sp, color = P.txt) }
+    Box(Modifier.size(48.dp).clip(RoundedCornerShape(12.dp)).background(P.fg.copy(.07f)).clickable(onClick = onClick), contentAlignment = Alignment.Center) { Text(t, fontSize = 20.sp, color = P.txt) }
 }
 
 @Composable private fun LevelBar(c: Calc) {
@@ -136,7 +142,7 @@ fun Hero(c: Calc, ym: YM) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text("📩 من رسايل البنك", style = MaterialTheme.typography.titleSmall, color = p.txt); Spacer(Modifier.width(6.dp))
             Text("${l.size}", style = MaterialTheme.typography.labelMedium, color = Color(0xFF22D3EE), modifier = Modifier.clip(CircleShape).background(Color(0x2222D3EE)).padding(horizontal = 8.dp))
-            Spacer(Modifier.weight(1f)); Text("تجاهل الكل", style = MaterialTheme.typography.labelMedium, color = p.mut, modifier = Modifier.clip(CircleShape).clickable { Repo.update { it.copy(smsPending = emptyList()) } }.padding(8.dp))
+            Spacer(Modifier.weight(1f)); Text("تجاهل الكل", style = MaterialTheme.typography.labelMedium, color = p.mut, modifier = Modifier.clip(CircleShape).clickable { Repo.update { it.copy(smsPending = emptyList()) } }.padding(horizontal = 8.dp, vertical = 14.dp))
         }
         l.take(6).forEach { x ->
             val g = Parsers.guessPlace(x.place, c.s.placeMap); val ct = g.cat?.let { Catalog.cat(it) }
@@ -147,9 +153,9 @@ fun Hero(c: Calc, ym: YM) {
                 }
                 Num((if (x.type == "in") "+" else "-") + Calc.fmt(x.amount), MaterialTheme.typography.titleMedium, if (x.type == "in") p.inC else p.outC)
                 Spacer(Modifier.width(8.dp))
-                Box(Modifier.size(44.dp).clip(RoundedCornerShape(12.dp)).background(p.acc.copy(.2f)).clickable { ui.add = smsReq(x, c.s) }, contentAlignment = Alignment.Center) { Text("✅") }
+                Box(Modifier.size(44.dp).clip(RoundedCornerShape(12.dp)).background(p.acc.copy(.2f)).clickable { ui.add = smsReq(x, c.s) }.semantics { contentDescription = "سجّل المصروف" }, contentAlignment = Alignment.Center) { Text("✅") }
                 Spacer(Modifier.width(6.dp))
-                Box(Modifier.size(44.dp).clip(RoundedCornerShape(12.dp)).background(p.fg.copy(.07f)).clickable { Repo.update { it.copy(smsPending = it.smsPending.filter { y -> y.id != x.id }) } }, contentAlignment = Alignment.Center) { Text("✖", color = p.mut) }
+                Box(Modifier.size(44.dp).clip(RoundedCornerShape(12.dp)).background(p.fg.copy(.07f)).clickable { Repo.update { it.copy(smsPending = it.smsPending.filter { y -> y.id != x.id }) } }.semantics { contentDescription = "تجاهل الرسالة" }, contentAlignment = Alignment.Center) { Text("✖", color = p.mut) }
             }
         }
     }
@@ -176,8 +182,7 @@ fun Hero(c: Calc, ym: YM) {
     Column(Modifier.animateContentSize(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         (if (all) tips else tips.take(3)).forEach { t ->
             val col = Color(t.color)
-            Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min).clip(RoundedCornerShape(18.dp)).background(p.card).border(1.dp, p.line, RoundedCornerShape(18.dp)), verticalAlignment = Alignment.Top) {
-                Box(Modifier.width(4.dp).fillMaxHeight().background(col))
+            Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min).clip(RoundedCornerShape(18.dp)).background(p.card).border(1.dp, col.copy(.55f), RoundedCornerShape(18.dp)), verticalAlignment = Alignment.Top) {
                 Text(t.e, fontSize = 24.sp, modifier = Modifier.padding(start = 10.dp, top = 10.dp))
                 Column(Modifier.weight(1f).padding(10.dp)) {
                     Text(t.text, style = MaterialTheme.typography.bodyMedium, color = p.txt)

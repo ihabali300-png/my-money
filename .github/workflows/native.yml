@@ -30,6 +30,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: { name: apk, path: Felousy.apk }
       - uses: softprops/action-gh-release@v2
+        if: github.ref == 'refs/heads/main'
         with:
           tag_name: native-v2.0.${{ github.run_number }}
           name: فلوسي 2.0.${{ github.run_number }} (تطبيق أصلي)

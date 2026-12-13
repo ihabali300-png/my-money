@@ -49,7 +49,7 @@ val AppType = Typography(
     displaySmall = t(32, FontWeight.ExtraBold, 40), headlineSmall = t(24, FontWeight.ExtraBold, 32),
     titleLarge = t(20, FontWeight.Bold, 28), titleMedium = t(16, FontWeight.Bold, 24), titleSmall = t(14, FontWeight.Bold, 20),
     bodyLarge = t(16, FontWeight.Normal), bodyMedium = t(14, FontWeight.Normal), bodySmall = t(12, FontWeight.Normal),
-    labelLarge = t(14, FontWeight.Bold, 20), labelMedium = t(12, FontWeight.SemiBold, 16), labelSmall = t(11, FontWeight.SemiBold, 14),
+    labelLarge = t(14, FontWeight.Bold, 20), labelMedium = t(13, FontWeight.SemiBold, 18), labelSmall = t(12, FontWeight.SemiBold, 16),
 )
 
 @Composable

@@ -23,6 +23,8 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.LayoutDirection
@@ -134,22 +136,22 @@ private fun TopBar(c: Calc) {
     val st by Repo.syncState.collectAsStateWithLifecycle(); val pend by Repo.pending.collectAsStateWithLifecycle()
     val (dot, label) = when (st) { "ok" -> Color(0xFF4ADE80) to "متزامن"; "busy" -> Color(0xFFFBBF24) to "بيرفع…"; "err" -> Color(0xFFEF4444) to "خطأ"; "off" -> Color(0xFF555555) to "محلي"; else -> Color(0xFFFBBF24) to (if (pend > 0) "$pend مستني" else "مستني نت") }
     Row(Modifier.fillMaxWidth().background(p.bg).statusBarsPadding().padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-        val inf = rememberInfiniteTransition(label = "logo"); val rot by inf.animateFloat(-8f, 8f, infiniteRepeatable(tween(1800), RepeatMode.Reverse), label = "r")
-        Text("💰", fontSize = 26.sp, modifier = Modifier.graphicsLayerRotate(rot)); Spacer(Modifier.width(6.dp))
+        val inf = rememberInfiniteTransition(label = "logo"); val rot = inf.animateFloat(-8f, 8f, infiniteRepeatable(tween(1800), RepeatMode.Reverse), label = "r")
+        Text("💰", fontSize = 26.sp, modifier = Modifier.graphicsLayer { rotationZ = rot.value }); Spacer(Modifier.width(6.dp))
         Text("فلوسي", style = MaterialTheme.typography.headlineSmall, color = p.acc)
         Spacer(Modifier.weight(1f))
         Row(Modifier.clip(CircleShape).clickable { ui.scope.launch { if (!Repo.pull()) Repo.syncMsg.value?.let { ui.toast(it) } else ui.toast("🔄 اتزامن مع الشيت ✅") } }.padding(horizontal = 6.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             Dot(dot, st == "ok"); Text(label, style = MaterialTheme.typography.labelSmall, color = p.mut) }
         Spacer(Modifier.width(4.dp))
-        IconBtn("📜", ui.tab == "log") { ui.tab = if (ui.tab == "log") "home" else "log" }
+        IconBtn("📜", "السجل", ui.tab == "log") { ui.tab = if (ui.tab == "log") "home" else "log" }
         Spacer(Modifier.width(6.dp))
-        IconBtn("⚙️", ui.tab == "settings") { ui.tab = if (ui.tab == "settings") "home" else "settings" }
+        IconBtn("⚙️", "الإعدادات", ui.tab == "settings") { ui.tab = if (ui.tab == "settings") "home" else "settings" }
     }
 }
 fun Modifier.graphicsLayerRotate(deg: Float) = this.then(Modifier.graphicsLayer { rotationZ = deg })
-@Composable fun IconBtn(e: String, on: Boolean = false, onClick: () -> Unit) {
+@Composable fun IconBtn(e: String, label: String, on: Boolean = false, onClick: () -> Unit) {
     val p = P
-    Box(Modifier.size(44.dp).clip(RoundedCornerShape(14.dp)).background(if (on) p.acc.copy(.18f) else p.card).border(1.dp, if (on) p.acc else p.line, RoundedCornerShape(14.dp)).clickable(onClick = onClick), contentAlignment = Alignment.Center) { Text(e, fontSize = 18.sp) }
+    Box(Modifier.size(44.dp).clip(RoundedCornerShape(14.dp)).background(if (on) p.acc.copy(.18f) else p.card).border(1.dp, if (on) p.acc else p.line, RoundedCornerShape(14.dp)).clickable(onClick = onClick).semantics { contentDescription = label }, contentAlignment = Alignment.Center) { Text(e, fontSize = 18.sp) }
 }
 
 @Composable
@@ -169,8 +171,9 @@ private fun BottomNav(ui: UiState) {
             }
         }
         // ＋ : tap = new expense · long-press = speak it
-        val inf = rememberInfiniteTransition(label = "fab"); val glow by inf.animateFloat(8f, 20f, infiniteRepeatable(tween(1300), RepeatMode.Reverse), label = "g")
-        Box(Modifier.align(Alignment.TopCenter).offset(y = (-18).dp).size(66.dp).shadow(glow.dp, RoundedCornerShape(22.dp), ambientColor = p.acc, spotColor = p.acc)
+        val inf = rememberInfiniteTransition(label = "fab"); val glow = inf.animateFloat(8f, 20f, infiniteRepeatable(tween(1300), RepeatMode.Reverse), label = "g")
+        Box(Modifier.align(Alignment.TopCenter).offset(y = (-18).dp).size(66.dp).graphicsLayer { shadowElevation = glow.value.dp.toPx(); shape = RoundedCornerShape(22.dp); ambientShadowColor = p.acc; spotShadowColor = p.acc }
+            .semantics { contentDescription = "مصروف جديد" }
             .clip(RoundedCornerShape(22.dp)).background(p.grad)
             .pointerInput(Unit) { detectTapGestures(onTap = { ui.add = AddReq() }, onLongPress = { ui.add = AddReq(voice = true) }) }, contentAlignment = Alignment.Center) {
             Text("＋", fontSize = 34.sp, color = p.onAcc, fontWeight = FontWeight.Light)
